@@ -1401,7 +1401,7 @@
 </footer>
 
 <script>
-const APP_VERSION = "v1.48";
+const APP_VERSION = "v1.49";
 document.addEventListener("DOMContentLoaded", () => {
   const v = document.getElementById("appVersion");
   if (v) v.textContent = APP_VERSION;
@@ -1577,7 +1577,7 @@ const I18N = {
     bn_img_failed:"Bild konnte nicht geladen werden", bn_draw_frame:"Bitte Rahmen ziehen",
     bn_no_build_input:"Bitte erst Link, Code oder .build-Datei wählen", bn_no_photo:"Bitte erst ein Foto wählen",
     bn_build_cleared:"Build entfernt", bn_build_deleted:"Build gelöscht: ", bn_build_switched:"Build gewechselt: ",
-    bn_weights_applied:"Build-Gewichtung übernommen", bn_chars_error:"Charaktere-Fehler: ",
+    bn_weights_applied:"Build-Gewichtung übernommen", bn_build_no_weights:"Build importiert – Gewichtung unverändert (keine passenden Stats)", bn_chars_error:"Charaktere-Fehler: ",
     bn_ctrl_v:"Drück stattdessen Strg + V", bn_scan_first:"Erst ein Item scannen",
     bn_error:"Fehler: ", bn_no_clipboard:"Kein Bild in Zwischenablage", bn_no_chars:"Keine Charaktere gefunden",
     bn_login_error:"Login-Fehler: ", bn_ocr_error:"OCR-Fehler: ", bn_price_error:"Preis-Check-Fehler: ",
@@ -1697,7 +1697,7 @@ const I18N = {
     bn_img_failed:"Image could not be loaded", bn_draw_frame:"Please draw a frame",
     bn_no_build_input:"Please choose a link, code or .build file first", bn_no_photo:"Please choose a photo first",
     bn_build_cleared:"Build removed", bn_build_deleted:"Build deleted: ", bn_build_switched:"Build switched: ",
-    bn_weights_applied:"Build weighting applied", bn_chars_error:"Characters error: ",
+    bn_weights_applied:"Build weighting applied", bn_build_no_weights:"Build imported – weights unchanged (no matching stats)", bn_chars_error:"Characters error: ",
     bn_ctrl_v:"Press Ctrl + V instead", bn_scan_first:"Scan an item first",
     bn_error:"Error: ", bn_no_clipboard:"No image in clipboard", bn_no_chars:"No characters found",
     bn_login_error:"Login error: ", bn_ocr_error:"OCR error: ", bn_price_error:"Price check error: ",
@@ -3004,10 +3004,13 @@ async function importBuild(codeOverride) {
     const res = await fetch("/api/import-build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
     const data = await res.json();
     if (data.error) { out.className = "err"; out.textContent = t("bn_error") + (data.detail || data.error); return; }
-    currentWeights = { ...currentWeights, ...data.weights };
-    buildSliders();
-    saveWeights();
-    clearActivePreset();
+    const hasImportedWeights = Object.keys(data.weights || {}).length > 0;
+    if (hasImportedWeights) {
+      currentWeights = { ...currentWeights, ...data.weights };
+      buildSliders();
+      saveWeights();
+      clearActivePreset();
+    }
     buildSlotStats = data.slot_stats || {};
     buildSlotUniques = data.slot_uniques || {};
     localStorage.setItem("exileEye_slotStats", JSON.stringify(buildSlotStats));
@@ -3015,7 +3018,7 @@ async function importBuild(codeOverride) {
     const bInfo = data.build_info || {};
     const bName = bInfo.name || [bInfo.class, bInfo.ascendancy].filter(Boolean).join(" ") || "Importierter Build";
     localStorage.setItem("exileEye_buildName", bName);
-    saveBuild({ name: bName, info: bInfo, weights: data.weights || {}, slot_stats: buildSlotStats, slot_uniques: buildSlotUniques, skills: data.skills || [], flasks: data.flasks || [], charms: data.charms || [], saved: Date.now() });
+    saveBuild({ name: bName, info: bInfo, weights: { ...currentWeights }, slot_stats: buildSlotStats, slot_uniques: buildSlotUniques, skills: data.skills || [], flasks: data.flasks || [], charms: data.charms || [], saved: Date.now() });
     updateActiveBuildBar();
     renderSkills(data.skills || []);
     renderConsumables(data.flasks || [], data.charms || []);
@@ -3026,8 +3029,8 @@ async function importBuild(codeOverride) {
     out.className = "ok";
     out.innerHTML = t("import_success") + (bInfo.name ? `<br>Build: ${esc(bInfo.name)}` : "")
       + (infoStr ? `<br>${esc(infoStr)}` : "") + (found ? `<br>Stats: ${esc(found)}` : "")
-      + `<br><b>Gewichtung aktualisiert!</b>`;
-    showBanner(t("bn_weights_applied"), "ok");
+      + `<br><b>${esc(t(hasImportedWeights ? "bn_weights_applied" : "bn_build_no_weights"))}</b>`;
+    showBanner(t(hasImportedWeights ? "bn_weights_applied" : "bn_build_no_weights"), "ok");
   } catch (e) { out.className = "err"; out.textContent = t("import_failed") + e.message; }
 }
 

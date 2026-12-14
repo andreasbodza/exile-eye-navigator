@@ -10,6 +10,13 @@ Fehlt einer der beiden Bumps, sehen Nutzer evtl. weiter eine alte Version (Servi
 
 ---
 
+## v1.49 (PoE2 1.0, Build- und Skill-Erkennung)
+- Skill-Icon-Fallback erkennt Cyclone und Charged Slash anhand ihrer 1.0-Dateinamen.
+- .build-Dateien mit Skills, aber ohne auswertbare Gear-Stats, können importiert werden; bestehende Gewichtung bleibt dabei erhalten.
+- Tests mit Beispieldaten, noch kein vollständiger Ingame-Test oder echter Mobalytics-Export.
+
+---
+
 ## v1.48 (PoE2 1.0, Trade-Liga)
 - Manuelle Liga-Auswahl auf Conquerors of Wraeclast und HC Conquerors of Wraeclast aktualisiert.
 - Irreführende Auswahl „Sofort kaufbar“ entfernt: Sie filterte bisher nur nach Online-Spielern, nicht nach Instant Buyout.

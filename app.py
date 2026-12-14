@@ -201,6 +201,10 @@ def gem_name_from_icon(icon_url):
         return ""
     base = icon_url.rsplit("/", 1)[-1].split("?")[0]
     base = re.sub(r"\.(png|jpg|jpeg|webp)$", "", base, flags=re.IGNORECASE)
+    # 1.0: interne Icon-Dateinamen unterscheiden sich vom angezeigten Skill.
+    known_icons = {"duelistswordcyclone": "Cyclone", "duelistlightningassault": "Charged Slash"}
+    if base.lower() in known_icons:
+        return known_icons[base.lower()]
     # CamelCase -> Wortliste (inkl. Lowercase-Runs wie "ofthe")
     words = re.findall(r"[A-Z]+(?![a-z])|[A-Z][a-z]*|[a-z]+|[0-9]+", base)
     # Lowercase-Runs aufbrechen ("ofthe" / "Furyofthe" -> of the)
@@ -1602,11 +1606,12 @@ def api_import_build():
     except Exception as e:
         return jsonify({"error": "import_fehler", "detail": str(e)}), 400
 
-    if not text_for_stats or len(text_for_stats) < 5:
+    has_build_content = source == "build-datei" and bool(extras.get("skills") or slot_uniques or slot_stats)
+    if (not text_for_stats or len(text_for_stats) < 5) and not has_build_content:
         return jsonify({"error": "kein_inhalt",
                         "detail": "Nichts auswertbares gefunden"}), 400
 
-    text_for_stats = clean_item_text(text_for_stats)   # GGG-Tags entfernen
+    text_for_stats = clean_item_text(text_for_stats or "")   # GGG-Tags entfernen
     counts = {k: len(re.findall(p, text_for_stats, re.IGNORECASE))
               for k, p in BUILD_STAT_PATTERNS.items()}
 
@@ -1616,7 +1621,7 @@ def api_import_build():
             counts[stat] += hint_count * 0.5
 
     # Wenn gar kein Stat UND keine Uniques gefunden wurden -> Hinweis
-    if sum(counts.values()) == 0 and not slot_uniques and not slot_stats:
+    if sum(counts.values()) == 0 and not slot_uniques and not slot_stats and not extras.get("skills"):
         return jsonify({"error": "keine_stats",
                         "detail": "Keine bekannten Stats gefunden. "
                                   "Bei Maxroll/Mobalytics: Gear-Text direkt einfügen.",
@@ -1625,8 +1630,9 @@ def api_import_build():
     # Gewichte normieren (haeufigster Stat = 1.0)
     max_count = max(counts.values()) if counts.values() else 0
     weights = {}
-    for key, c in counts.items():
-        weights[key] = round(0.2 + 0.8 * (c / max_count), 2) if (max_count and c) else 0.0
+    if max_count:
+        for key, c in counts.items():
+            weights[key] = round(0.2 + 0.8 * (c / max_count), 2) if c else 0.0
 
     print(f"[BUILD] Import OK (Quelle: {source}): {info}")
     print(f"[BUILD] Gefundene Stats: {dict((k,round(v,1)) for k,v in counts.items() if v)}")
