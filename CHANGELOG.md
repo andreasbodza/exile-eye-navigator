@@ -10,6 +10,14 @@ Fehlt einer der beiden Bumps, sehen Nutzer evtl. weiter eine alte Version (Servi
 
 ---
 
+## v1.50 (PoE2 1.0, Build-Export)
+- Sechs echte Cyclone-Duelist-Exporte als Import-Test geprüft; Duelist1 wird als Master at Arms angezeigt.
+- Build-Gear-Stats für Nahkampf-Skillstufen, Angriffsgeschwindigkeit und erhöhten physischen Schaden ergänzt.
+- Kritische Trefferchance im Build-Stat-Parser nicht mehr fälschlich als kritischer Schadensbonus zugeordnet.
+- Trade-Seite und Gear-Vergleich mit echtem Charakter weiterhin nicht verifiziert.
+
+---
+
 ## v1.49 (PoE2 1.0, Build- und Skill-Erkennung)
 - Skill-Icon-Fallback erkennt Cyclone und Charged Slash anhand ihrer 1.0-Dateinamen.
 - .build-Dateien mit Skills, aber ohne auswertbare Gear-Stats, können importiert werden; bestehende Gewichtung bleibt dabei erhalten.

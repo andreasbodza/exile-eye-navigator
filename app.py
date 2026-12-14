@@ -1709,6 +1709,8 @@ ASCENDANCY_MAP = {
     "Mercenary1": ("Mercenary", "Witchhunter"),
     "Mercenary2": ("Mercenary", "Gemling Legionnaire"),
     "Mercenary3": ("Mercenary", "Tactician"),
+    # Duelist1: durch den vorliegenden Master-at-Arms-Build belegt.
+    "Duelist1": ("Duelist", "Master at Arms"),
     # Druid (Str/Int)
     "Druid1": ("Druid", "Shaman"),
     "Druid2": ("Druid", "Oracle"),
@@ -2070,11 +2072,14 @@ def _trade_stat_id(key, slot=""):
 MOD_TO_STAT = [
     (r"(\d+)%?\s+(?:erh[öo]hter\s+Zauberschaden|increased\s+Spell\s+Damage)",       "spell_damage"),
     (r"\+?(\d+)\s+(?:zu\s+Stufen?\s+aller\s+Zauberfertigkeiten|to\s+Level\s+of\s+all\s+Spell\s+Skills)", "spell_skills"),
+    (r"\+?(\d+)\s+(?:zu\s+Stufen?\s+aller\s+Nahkampffertigkeiten|to\s+Level\s+of\s+all\s+Melee\s+Skills)", "melee_skills"),
+    (r"(\d+)%?\s+(?:erh[öo]hte\s+Angriffsgeschwindigkeit|increased\s+Attack\s+Speed)", "attack_speed"),
+    (r"(\d+)%?\s+(?:erh[öo]hter\s+physischer\s+Schaden|increased\s+Physical\s+Damage)", "phys_damage"),
     (r"(\d+)%?\s+(?:erh[öo]hte\s+Bewegungsgeschwindigkeit|increased\s+Movement\s+Speed)", "movement_speed"),
     # "... und Energieschild" ZUERST (sonst greift Energieschild allein davor)
     (r"(\d+)%?\s+(?:erh[öo]hte\s+Ausweich\w*\s+und\s+Energieschild|increased\s+Evasion\s+and\s+Energy\s+Shield)", "eva_es"),
     (r"(\d+)%?\s+(?:erh[öo]hter\s+kritischer\s+Schadensbonus|increased\s+Critical\s+Damage\s+Bonus)", "crit_dmg_bonus"),
-    (r"(\d+)%?\s+(?:erh[öo]hte\s+kritische\s+Trefferchance|increased\s+Critical\s+Hit\s+Chance)", "crit_dmg_bonus"),
+    (r"(\d+)%?\s+(?:erh[öo]hte\s+kritische\s+Trefferchance|increased\s+Critical\s+Hit\s+Chance)", "crit_chance"),
     (r"(\d+)%?\s+(?:erh[öo]hte\s+R[üu]stung|increased\s+Armour)",                   "armour"),
     (r"\+?(\d+)\s+(?:zu\s+maximalem\s+Leben|to\s+(?:maximum\s+)?Life)",             "life"),
     (r"\+?(\d+)\s+(?:zu\s+maximalem\s+Mana|to\s+(?:maximum\s+)?Mana)",              "mana"),
