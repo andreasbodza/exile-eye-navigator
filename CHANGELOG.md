@@ -10,6 +10,13 @@ Fehlt einer der beiden Bumps, sehen Nutzer evtl. weiter eine alte Version (Servi
 
 ---
 
+## v1.48 (PoE2 1.0, Trade-Liga)
+- Manuelle Liga-Auswahl auf Conquerors of Wraeclast und HC Conquerors of Wraeclast aktualisiert.
+- Irreführende Auswahl „Sofort kaufbar“ entfernt: Sie filterte bisher nur nach Online-Spielern, nicht nach Instant Buyout.
+- 1.0-Kompatibilität von Scanner, Build-Import und Trade ist noch nicht vollständig im Spiel verifiziert.
+
+---
+
 ## v1.47 (09.10.2026, Rate-Limit IP + Error-Set)
 - Gem-Info-Limit nutzt die echte Client-IP (ProxyFix), nicht den spoofbaren X-Forwarded-For-Anfang.
 - Login-Error-Whitelist ist ein Set, nicht ein Objekt.
